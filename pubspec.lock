@@ -37,51 +37,55 @@ packages:
     dependency: transitive
     description:
       path: "."
-      resolved-ref: "518a33a3028467880ab2440b2f0aa6cd89dd4c86"
+      resolved-ref: abfc97d254b866680665095c7ed858d92dcfe139
       tag-pattern: "{{version}}"
       url: "git@github.com:audaudio/aud_audio.git"
     source: git
-    version: "0.5.4"
+    version: "1.0.1"
   aud_audio_core:
     dependency: "direct main"
     description:
-      path: "../aud_audio_core"
-      relative: true
-    source: path
-    version: "1.0.0"
+      path: "."
+      resolved-ref: "9f07300117bb29b5dfd0847148362270004e334c"
+      tag-pattern: "{{version}}"
+      url: "git@github.com:audaudio/aud_audio_core.git"
+    source: git
+    version: "0.5.4"
   aud_audio_graph:
     dependency: "direct dev"
     description:
-      path: "../aud_audio_graph"
-      relative: true
-    source: path
-    version: "1.0.0"
+      path: "."
+      resolved-ref: "7dc97f1a28a396b53c078efbfd92d1776de33c82"
+      tag-pattern: "{{version}}"
+      url: "git@github.com:audaudio/aud_audio_graph.git"
+    source: git
+    version: "0.5.5"
   aud_audio_io:
     dependency: transitive
     description:
       path: "."
-      resolved-ref: "806bf97f5d9541466bd6c17cd79b42f748446006"
+      resolved-ref: bc1c7751e26d168a1fb54986536d03f64adb643c
       tag-pattern: "{{version}}"
       url: "git@github.com:audaudio/aud_audio_io.git"
     source: git
-    version: "0.5.2"
+    version: "1.0.1"
   aud_audio_web:
     dependency: transitive
     description:
       path: "."
-      resolved-ref: c14fc0852a3b790b64c8f14768256cc5dfa2bb10
+      resolved-ref: "19a3e263873479f8474e10cfc71485ea63d71661"
       tag-pattern: "{{version}}"
       url: "git@github.com:audaudio/aud_audio_web.git"
     source: git
-    version: "0.1.2"
+    version: "1.0.0"
   aud_midi_standard:
     dependency: transitive
     description:
       name: aud_midi_standard
-      sha256: "0dd14840d79c7ff438cee1dc7683b101739b500df9687e7f2bbc8f98586403ad"
+      sha256: c97a486531d36b9fa9765be8145d4367d7d501af113af8faf10b9154e6af09b9
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.0"
+    version: "0.1.1"
   boolean_selector:
     dependency: transitive
     description:
