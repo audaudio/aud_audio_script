@@ -17,11 +17,15 @@ found in the LICENSE file in the root of this package.
 ## Strategy
 
 - The node cannot know who listens. So it says everything again after a while
+- Not every script wants that: one that sends all notes off once would end every
+  note for ever, and a controller the user moves would jump back. So it is a setting
 
 ## Implementation
 
-- A value that has not changed is sent again after a quarter to half a second. Values
-  that began together come again in different blocks, so that no block has many
+- The parameter `repeat` says after how many seconds a value that has not changed is
+  sent again. It is 0 by default, and nothing changes then
+- Values that began together are spread over one more period, so it takes up to twice
+  as long
 - An instrument that knows the value hears nothing: it is the same
 - The overrides of the core and the graph in `pubspec.yaml` are gone. They held the
   tests at versions this package does not support any more
@@ -32,4 +36,4 @@ found in the LICENSE file in the root of this package.
 
 ## Open Points
 
-- For up to half a second a new node plays with the values it begins with
+- Until the first repeat a new node plays with the values it begins with

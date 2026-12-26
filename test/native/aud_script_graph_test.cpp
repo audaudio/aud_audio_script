@@ -88,6 +88,9 @@ AUD_TEST(registers_the_modulator_with_an_engine_once) {
               AUD_SCRIPT_CORES_ANY);
     AUD_CHECK(d->params[AUD_SCRIPT_PARAM_WORKER_CORES].max_value ==
               AUD_SCRIPT_CORES_FAST);
+    AUD_CHECK(std::strcmp(d->params[AUD_SCRIPT_PARAM_REPEAT].id, "repeat") ==
+              0);
+    AUD_CHECK(d->params[AUD_SCRIPT_PARAM_REPEAT].default_value == 0);
     AUD_CHECK(d->num_string_keys == 2);
     AUD_CHECK(std::strcmp(d->string_keys[AUD_SCRIPT_KEY_SCRIPT_NAME].id,
                           "script_name") == 0);
@@ -277,9 +280,22 @@ AUD_TEST(emits_a_value_only_when_it_changed) {
   AUD_CHECK(got == wanted);
 }
 
-AUD_TEST(repeats_a_value_that_stays_after_a_while) {
+AUD_TEST(sends_a_value_that_stays_once) {
   aud_audio_script_reset_stats();
   Graph g(4800);
+  AUD_CHECK(g.load("aud.onTick = function () {\n"
+                   "  for (var i = 0; i < 8; i++) aud.send(1, i, 0.5);\n"
+                   "};\n") == AUD_OK);
+  // Without the parameter nothing comes again.
+  g.renderOffline(1);
+  g.renderOffline(10);
+  AUD_CHECK(Recorder::get().records.size() == 8);
+}
+
+AUD_TEST(repeats_a_value_that_stays_if_it_shall) {
+  aud_audio_script_reset_stats();
+  Graph g(4800);
+  g.param(AUD_SCRIPT_PARAM_REPEAT, 0.25f);
   AUD_CHECK(g.load("aud.onTick = function () {\n"
                    "  for (var i = 0; i < 8; i++) aud.send(1, i, 0.5);\n"
                    "};\n") == AUD_OK);

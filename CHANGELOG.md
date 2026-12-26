@@ -2,12 +2,15 @@
 
 ## Unreleased
 
+### Changed
+
+- Repeat a value that stays only if asked
+
+Add the parameter repeat, 0 by default
+
 ### Removed
 
 - Repeat a value that stays after a while
-
-A node that is connected later hears of it
-Remove the overrides of the core and the graph
 
 ## 1.0.1 - 2026-12-25
 

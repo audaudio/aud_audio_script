@@ -19,12 +19,16 @@ found in the LICENSE file in the root of this package.
 
 - Der Knoten kann nicht wissen, wer zuhört. Also sagt er alles nach einer Weile noch
   einmal
+- Nicht jedes Skript will das: Eines, das einmal All Notes Off sendet, würde für immer
+  jede Note beenden, und ein Controller, den der Nutzer bewegt, spränge zurück. Also ist
+  es eine Einstellung
 
 ## Umsetzung
 
-- Ein Wert, der sich nicht geändert hat, wird nach einer viertel bis halben Sekunde neu
-  gesendet. Werte, die zusammen begannen, kommen in verschiedenen Blöcken wieder, damit
-  kein Block viele hat
+- Der Parameter `repeat` sagt, nach wie vielen Sekunden ein Wert erneut gesendet wird,
+  der sich nicht geändert hat. Er ist anfangs 0, und dann ändert sich nichts
+- Werte, die zusammen begannen, verteilen sich auf eine weitere Periode, es dauert also
+  bis zu doppelt so lang
 - Ein Instrument, das den Wert kennt, hört nichts: Es ist derselbe
 - Die Overrides des Kerns und des Graphen in `pubspec.yaml` sind weg. Sie hielten die
   Tests bei Versionen fest, die dieses Paket nicht mehr unterstützt
@@ -35,5 +39,5 @@ found in the LICENSE file in the root of this package.
 
 ## Offene Punkte
 
-- Bis zu einer halben Sekunde spielt ein neuer Knoten mit den Werten, mit denen er
+- Bis zur ersten Wiederholung spielt ein neuer Knoten mit den Werten, mit denen er
   beginnt

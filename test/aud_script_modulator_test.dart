@@ -52,6 +52,7 @@ void main() {
         AudScriptModulator.tickBudget,
         AudScriptModulator.lookahead,
         AudScriptModulator.workerCores,
+        AudScriptModulator.repeat,
       ]);
     });
 
@@ -73,6 +74,7 @@ void main() {
             ('tick_budget', 1, 10000, 100),
             ('lookahead', 1, 4, 3),
             ('worker_cores', 0, 1, 0),
+            ('repeat', 0, 10, 0),
           ],
         );
       });

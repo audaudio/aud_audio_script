@@ -204,7 +204,11 @@ Die Eingangs-Callbacks laufen vor dem Tick, in der Reihenfolge ihres
 Eintreffens, für die Events der Blöcke vor dem Block des Ticks. Der Knoten
 sendet einen Wert als `AUD_EVENT_CONTROL` nur, wenn er sich vom zuletzt
 gesendeten Wert des Paars unterscheidet; ein neuer Kontext beginnt ohne
-gesendete Werte.
+gesendete Werte. Mit dem Parameter `repeat`, in Sekunden, wird ein Wert, der
+bleibt, nach dieser Zeit erneut gesendet, spätestens nach der doppelten: So
+erfährt auch ein Knoten davon, der später verbunden wurde. Skripte, die Befehle
+senden, etwa All Notes Off, oder Controller, die auch jemand anderes setzt,
+lassen ihn auf 0.
 
 ### Der Tick
 
@@ -298,7 +302,7 @@ letzten Tick rechnete.
 - `AudScriptModulator`: die Typ-Id, die Event-Ids, die String-Einstellungen
   (`script`, `script_name`), die Parameter (`mode0` bis `mode15`,
   `memory_limit`, `tick_budget`, `lookahead`, `worker_cores` mit
-  `AudScriptWorkerCores`) mit ihren Deskriptoren,
+  `AudScriptWorkerCores`, `repeat`) mit ihren Deskriptoren,
   `stats()` und `resetStats()` der prozessweiten
   `AudScriptStats` - Ticks, späte Ticks, übersprungene Anfragen,
   abgebrochene Ticks, Tick-Zeiten mit p50 und p99, die Platzierung des

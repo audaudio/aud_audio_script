@@ -89,7 +89,13 @@ enum {
   // platforms keep the quality of service class user-interactive. The
   // worker places itself anew at its next wake-up.
   AUD_SCRIPT_PARAM_WORKER_CORES = 19,
-  AUD_SCRIPT_NUM_PARAMS = 20,
+  // "repeat": after how many seconds a value that stays is sent again, 0 to
+  // 10; 0 (default) never. It takes up to twice as long, so that values that
+  // began together do not come together. For a node that is connected later
+  // and has to hear of a value that stays; not for a script that sends
+  // commands, or controllers somebody else sets too.
+  AUD_SCRIPT_PARAM_REPEAT = 20,
+  AUD_SCRIPT_NUM_PARAMS = 21,
 };
 
 // The cores of the worker, the values of "worker_cores".
