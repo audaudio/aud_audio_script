@@ -1,12 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-26
 
 ### Changed
 
 - Repeat a value that stays only if asked
-
-Add the parameter repeat, 0 by default
 
 ### Removed
 
@@ -61,7 +59,6 @@ Add the parameter repeat, 0 by default
 - Upgrade the dependencies published since the first pass
 
 - Lift the lock file to the newest resolvable versions
-
 
 ## 0.2.0 - 2026-10-24
 
