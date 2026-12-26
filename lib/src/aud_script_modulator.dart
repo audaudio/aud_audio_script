@@ -27,7 +27,8 @@ import 'aud_script_worker_cores.dart';
 /// input through `aud.onControlChange(channel, number, value)`, numeric
 /// controls through `aud.onControl(id, value)`, and `aud.send(output, id,
 /// value)`; `console.log` writes into [stats]. The node emits a value only
-/// when it differs from the last one it emitted for the pair. Dart only
+/// when it differs from the last one it emitted for the pair, or again after
+/// a while if [repeat] says so. Dart only
 /// configures the node: the worker runs the script without Dart, and
 /// JavaScript never runs on the audio thread.
 ///
@@ -108,6 +109,15 @@ abstract final class AudScriptModulator {
   /// its next wake-up; Apple platforms keep their quality of service class.
   static const String workerCores = 'worker_cores';
 
+  /// After how many seconds a value that stays is sent again, 0 to 10; with 0,
+  /// the default, never. It takes up to twice as long, so that values that
+  /// began together do not come together.
+  ///
+  /// It is for a node that is connected later and has to hear of a value that
+  /// stays. A script that sends commands, such as all notes off, or a
+  /// controller somebody else sets, too, must not repeat.
+  static const String repeat = 'repeat';
+
   /// The parameter ids in the order of their indices.
   static const List<String> params = [
     'mode0',
@@ -130,6 +140,7 @@ abstract final class AudScriptModulator {
     tickBudget,
     lookahead,
     workerCores,
+    repeat,
   ];
 
   /// The parameters as the node declares them, in the order of their
@@ -179,6 +190,14 @@ abstract final class AudScriptModulator {
       defaultValue: AudScriptWorkerCores.any.value.toDouble(),
       stepped: true,
       steps: 2,
+    ),
+    const AudParamDescriptor(
+      id: repeat,
+      name: 'Repeat',
+      unit: 's',
+      min: 0,
+      max: 10,
+      defaultValue: 0,
     ),
   ];
 

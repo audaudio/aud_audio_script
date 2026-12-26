@@ -144,9 +144,9 @@ void main() {
   umbrella; an app that does not run scripts ships without it.
 - The graph of `aud_audio_graph` takes at most 1024 emitted events per
   block, for all nodes together (`max_events_per_block`). A modulator
-  emits one event per changed value, two in step mode, so a script that
-  changes more values per block than fit loses the rest of them; the
-  graph drops and counts them.
+  emits one event per changed value, two in step mode, and those it
+  repeats, so a script that changes more values per block than fit loses
+  the rest of them; the graph drops and counts them.
 - A context keeps at most 1024 (output, id) pairs; a send to one more
   throws a RangeError.
 - The memory of a QuickJS-ng context is the count of its allocator: the
@@ -193,7 +193,11 @@ sloppy mode; `(0, eval)(code)` evaluates further sources there. It sees:
 The input callbacks run before the tick, in arrival order, for the events
 of the blocks before the tick's block. The node emits a value as an
 `AUD_EVENT_CONTROL` only when it differs from the last value it emitted
-for the pair; a new context starts with no values sent.
+for the pair; a new context starts with no values sent. With the parameter
+`repeat`, in seconds, a value that stays is sent again after that time, up to
+twice as long: so a node that was connected later hears of it, too. Scripts
+that send commands, such as all notes off, or controllers somebody else sets
+leave it at 0.
 
 ### The tick
 
@@ -279,7 +283,7 @@ it ran its last tick on.
 - `AudScriptModulator`: the type id, the event ids, the string settings
   (`script`, `script_name`), the parameters (`mode0` to `mode15`,
   `memory_limit`, `tick_budget`, `lookahead`, `worker_cores` with
-  `AudScriptWorkerCores`) with their descriptors,
+  `AudScriptWorkerCores`, `repeat`) with their descriptors,
   `stats()` and `resetStats()` of the process-wide
   `AudScriptStats` - ticks, late ticks, skipped requests, aborted ticks,
   tick times with p50 and p99, the placement of the worker, the last load

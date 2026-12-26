@@ -61,6 +61,8 @@ const AudParamDescriptor kParams[AUD_SCRIPT_NUM_PARAMS] = {
      static_cast<float>(kMaxLookahead), 3.0f, kStepped, kMaxLookahead, 0},
     {sizeof(AudParamDescriptor), "worker_cores", "Worker cores", "", 0.0f, 1.0f,
      0.0f, kStepped, 2, 0},
+    {sizeof(AudParamDescriptor), "repeat", "Repeat", "s", 0.0f, 10.0f, 0.0f,
+     AUD_PARAM_AUTOMATABLE, 0, 0},
 };
 
 #undef AUD_SCRIPT_MODE
@@ -213,6 +215,7 @@ const AudNodeDescriptor& audScriptModulatorDescriptor() {
 AudScriptNode::AudScriptNode(const AudHostApi* host)
     : host_(host),
       emittedValues_(AUD_SCRIPT_NUM_OUTPUTS * AUD_SCRIPT_NUM_IDS, 0.0f),
+      emittedAt_(AUD_SCRIPT_NUM_OUTPUTS * AUD_SCRIPT_NUM_IDS, 0),
       emitted_(AUD_SCRIPT_NUM_OUTPUTS * AUD_SCRIPT_NUM_IDS, 0),
       requests_(kRingEntries) {
   for (uint32_t i = 0; i < AUD_SCRIPT_NUM_PARAMS; ++i) {
@@ -266,8 +269,8 @@ void AudScriptNode::reset(uint32_t reason) { (void)reason; }
 void AudScriptNode::setParam(uint32_t index, float value) {
   if (index >= AUD_SCRIPT_NUM_PARAMS || std::isnan(value)) return;
   const AudParamDescriptor& d = kParams[index];
-  value =
-      std::min(d.max_value, std::max(d.min_value, std::floor(value + 0.5f)));
+  if ((d.flags & AUD_PARAM_STEPPED) != 0) value = std::floor(value + 0.5f);
+  value = std::min(d.max_value, std::max(d.min_value, value));
   params_[index].store(value, std::memory_order_relaxed);
 }
 
@@ -364,7 +367,8 @@ uint32_t AudScriptNode::gridOffset(const AudScriptResult& result,
 }
 
 void AudScriptNode::emit(const AudScriptResult& result, bool onTime,
-                         uint32_t frames, uint32_t offset) {
+                         uint32_t frames, uint32_t offset,
+                         uint64_t repeatBlocks) {
   if (host_ == nullptr || host_->emit_event == nullptr) return;
   const uint32_t last = frames - 1;
   const uint32_t k = onTime ? std::min(offset, last) : 0;
@@ -374,9 +378,16 @@ void AudScriptNode::emit(const AudScriptResult& result, bool onTime,
   const uint32_t count =
       std::min<uint32_t>(result.count, AUD_SCRIPT_MAX_VALUES);
   for (uint32_t i = 0; i < count; ++i) {
-    const uint32_t pair =
-        result.outputs[i] * AUD_SCRIPT_NUM_IDS + result.ids[i];
+    const uint32_t output = result.outputs[i];
+    const uint32_t pair = output * AUD_SCRIPT_NUM_IDS + result.ids[i];
     if (emitted_[pair] && sameBits(emittedValues_[pair], result.values[i])) {
+      // A node that was connected later has not heard it yet. Those that began
+      // together are spread over the blocks of one more period.
+      if (repeatBlocks > 0 &&
+          block_ - emittedAt_[pair] >= repeatBlocks + i % repeatBlocks) {
+        emitOne(output, result.ids[i], result.values[i], 0);
+        emittedAt_[pair] = block_;
+      }
       continue;
     }
     changed_.push_back(static_cast<uint16_t>(i));
@@ -404,6 +415,7 @@ void AudScriptNode::emit(const AudScriptResult& result, bool onTime,
     const uint32_t pair =
         result.outputs[i] * AUD_SCRIPT_NUM_IDS + result.ids[i];
     emittedValues_[pair] = result.values[i];
+    emittedAt_[pair] = block_;
     emitted_[pair] = 1;
   }
 }
@@ -528,7 +540,11 @@ void AudScriptNode::process(const AudProcessContext& context) {
   if (result != nullptr) {
     onTime = result->tick == tick;
     if (frames > 0) {
-      emit(*result, onTime, frames, onTime ? gridOffset(*result, context) : 0);
+      const double repeat =
+          params_[AUD_SCRIPT_PARAM_REPEAT].load(std::memory_order_relaxed) *
+          context.sample_rate / frames;
+      emit(*result, onTime, frames, onTime ? gridOffset(*result, context) : 0,
+           static_cast<uint64_t>(std::ceil(repeat)));
     }
     results_.pop();
   }

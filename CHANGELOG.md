@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - 2026-12-26
+
+### Changed
+
+- Repeat a value that stays only if asked
+
+### Removed
+
+- Repeat a value that stays after a while
+
 ## 1.0.1 - 2026-12-25
 
 ### Changed
