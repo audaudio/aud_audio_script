@@ -277,6 +277,26 @@ AUD_TEST(emits_a_value_only_when_it_changed) {
   AUD_CHECK(got == wanted);
 }
 
+AUD_TEST(repeats_a_value_that_stays_after_a_while) {
+  aud_audio_script_reset_stats();
+  Graph g(4800);
+  AUD_CHECK(g.load("aud.onTick = function () {\n"
+                   "  for (var i = 0; i < 8; i++) aud.send(1, i, 0.5);\n"
+                   "};\n") == AUD_OK);
+  // Ten blocks are a second: after 3 blocks, a quarter of a second, the values
+  // come again, those that began together in 3 blocks.
+  g.renderOffline(11);
+  std::vector<std::vector<int64_t>> blocks(8);
+  for (const Record& record : Recorder::get().records) {
+    AUD_CHECK(record.value == 0.5f);
+    blocks[record.id].push_back(record.block);
+  }
+  AUD_CHECK((blocks[0] == std::vector<int64_t>{1, 4, 7, 10}));
+  AUD_CHECK((blocks[1] == std::vector<int64_t>{1, 5, 9}));
+  AUD_CHECK((blocks[2] == std::vector<int64_t>{1, 6}));
+  AUD_CHECK(blocks[3] == blocks[0] && blocks[7] == blocks[1]);
+}
+
 AUD_TEST(a_new_context_starts_without_values_and_emits_what_differs) {
   aud_audio_script_reset_stats();
   Graph g(128);

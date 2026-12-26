@@ -144,9 +144,9 @@ void main() {
   umbrella; an app that does not run scripts ships without it.
 - The graph of `aud_audio_graph` takes at most 1024 emitted events per
   block, for all nodes together (`max_events_per_block`). A modulator
-  emits one event per changed value, two in step mode, so a script that
-  changes more values per block than fit loses the rest of them; the
-  graph drops and counts them.
+  emits one event per changed value, two in step mode, and those it
+  repeats, so a script that changes more values per block than fit loses
+  the rest of them; the graph drops and counts them.
 - A context keeps at most 1024 (output, id) pairs; a send to one more
   throws a RangeError.
 - The memory of a QuickJS-ng context is the count of its allocator: the
@@ -192,8 +192,10 @@ sloppy mode; `(0, eval)(code)` evaluates further sources there. It sees:
 
 The input callbacks run before the tick, in arrival order, for the events
 of the blocks before the tick's block. The node emits a value as an
-`AUD_EVENT_CONTROL` only when it differs from the last value it emitted
-for the pair; a new context starts with no values sent.
+`AUD_EVENT_CONTROL` when it differs from the last value it emitted for the
+pair, and again after a quarter to half a second while it stays, so that a
+node that was connected later hears of it, too. A new context starts with no
+values sent.
 
 ### The tick
 

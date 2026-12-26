@@ -6,8 +6,3 @@
 dependency_overrides:
   aud_audio_graph:
     path: ../aud_audio_graph
-  aud_audio_core:
-    git:
-      url: git@github.com:audaudio/aud_audio_core.git
-      tag_pattern: "{{version}}"
-    version: ^0.5.3

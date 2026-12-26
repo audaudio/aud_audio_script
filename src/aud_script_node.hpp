@@ -170,8 +170,10 @@ class AudScriptNode {
   // transport stands or the point lies outside the block.
   uint32_t gridOffset(const AudScriptResult& result,
                       const AudProcessContext& context) const;
+  // Emits the values that have changed, and those again that have not for
+  // `repeatBlocks` blocks, or up to twice as many.
   void emit(const AudScriptResult& result, bool onTime, uint32_t frames,
-            uint32_t offset);
+            uint32_t offset, uint64_t repeatBlocks);
   void emitOne(uint32_t output, uint32_t id, float value, uint32_t offset);
   // Waits until a result for `tick` or later is there, up to the offline
   // timeout.
@@ -203,6 +205,7 @@ class AudScriptNode {
   uint64_t dropped_ = 0;
   // The value each (output, id) pair emitted last, and whether it did.
   std::vector<float> emittedValues_;
+  std::vector<uint64_t> emittedAt_;  // the block
   std::vector<uint8_t> emitted_;
   // The pairs of the result being emitted that changed.
   std::vector<uint16_t> changed_;
